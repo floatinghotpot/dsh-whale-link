@@ -68,6 +68,8 @@ export interface WebServerRoute {
 /** The slice of the DSH web-server service this plugin uses. */
 export interface WebServerService {
   port: number;
+  /** DSH 0.2.2-rc.2+：本机客户端访问该监听的根 URL（协议 + 绑定地址 + 端口）。 */
+  getOrigin?(): string;
   register(route: WebServerRoute): unknown;
 }
 

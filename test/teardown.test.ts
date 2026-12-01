@@ -15,6 +15,7 @@ import { Context } from "@deepseek-ai/cordis";
 
 interface FakeWebServer {
   port: number;
+  getOrigin: () => string;
   register: () => () => void;
 }
 
@@ -29,6 +30,7 @@ function makeCtx(
   const ctx = new Context();
   const webServer: FakeWebServer = {
     port: 0,
+    getOrigin: () => `http://127.0.0.1:0`,
     register: () => {
       onRegister();
       return () => { onRouteDisposed(); };

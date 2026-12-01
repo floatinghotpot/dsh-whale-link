@@ -117,6 +117,7 @@ function makeCtx(options: {
     },
     webServer: {
       port,
+      getOrigin: () => `http://127.0.0.1:${port}`,
       register(route: RouteLike): () => void {
         harness.routes.push(route);
         return () => {};

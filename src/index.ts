@@ -309,8 +309,11 @@ export function apply(ctx: Ctx): void {
    */
   function startSessionCookieExchange(): Promise<string | null> {
     if (typeof ctx.connection.authenticatedUrl !== "function") return Promise.resolve(null);
+    if (typeof ctx.webServer.getOrigin !== "function") return Promise.resolve(null);
     try {
-      const url = ctx.connection.authenticatedUrl(`http://127.0.0.1:${ctx.webServer.port}`);
+      // 只用它取 token：authenticatedUrl 把本进程 launch token 挂成 ?token=；
+      // origin 由 DSH 给出（协议/绑定地址/端口），不在此拼地址。
+      const url = ctx.connection.authenticatedUrl(ctx.webServer.getOrigin());
       const token = new URL(url).searchParams.get("token");
       if (token === null) return Promise.resolve(null);
       return exchangeDshSessionCookie(ctx.webServer.port, token).then((cookie) => {
@@ -564,6 +567,8 @@ export function apply(ctx: Ctx): void {
       hubUrl: hub,
       token,
       insecure,
+      // 转发目标是 DSH 自己的 web server：必须用 IPv4 回环而非 localhost，
+      // localhost 可能先解析到 ::1，DSH 只监听 IPv4 回环时就连不上。
       target: { host: "127.0.0.1", port: ctx.webServer.port },
       role: "plugin",
       dshUiCompat: config.dshUiCompat,
@@ -622,7 +627,7 @@ export function apply(ctx: Ctx): void {
       }
     } catch (err) {
       console.error(
-        `rdsh: direct gateway sync failed on ${config.host ?? "0.0.0.0"}:${config.port ?? 8442} — ${err instanceof Error ? err.message : String(err)}`,
+        `rdsh: direct gateway sync failed on ${config.host}:${config.port} — ${err instanceof Error ? err.message : String(err)}`,
       );
       directHandle = null;
       directAccessCode = undefined;

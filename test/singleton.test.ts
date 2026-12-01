@@ -27,7 +27,7 @@ interface MockCtx {
     authenticatedUrl?: (base: string) => string;
     requestRejection?: (request: { headers: Record<string, string | undefined> }) => 401 | 403 | undefined;
   };
-  webServer: { port: number; register: () => () => void };
+  webServer: { port: number; getOrigin: () => string; register: () => () => void };
   effect: (cb: () => unknown, label: string) => void;
   on: (event: string, cb: () => void) => void;
   get: (name: string) => unknown;
@@ -51,7 +51,7 @@ function makeCtx(shape: "provider" | "session" = "provider"): MockCtx {
           }
         : {}),
     },
-    webServer: { port: 52247, register: () => () => {} },
+    webServer: { port: 52247, getOrigin: () => `http://127.0.0.1:52247`, register: () => () => {} },
     effect(cb: () => unknown, label: string): void {
       effects.push({ label, disposer: cb() });
     },

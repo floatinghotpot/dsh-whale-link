@@ -82,6 +82,7 @@ function makeCtx(shape: Shape): { ctx: unknown; recorded: Recorded } {
     },
     webServer: {
       port: 0,
+      getOrigin: () => `http://127.0.0.1:0`,
       register(route: RouteLike): () => void {
         recorded.routes.push(route);
         return () => {};
