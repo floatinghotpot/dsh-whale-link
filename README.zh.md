@@ -46,6 +46,10 @@
 
 ## 安装
 
+```bash
+dsh plugin add dsh-whale-link   # 安装后重启 DSH
+```
+
 两种形态，按你跑 DSH 的方式选一条。
 
 ### A. DSH Desktop（桌面版）

@@ -46,6 +46,10 @@ WhaleLink (鲸语通) is a **voice assistant**: talk to your agents instead of t
 
 ## Install
 
+```bash
+dsh plugin add dsh-whale-link   # then restart DSH
+```
+
 Two ways; pick the one that matches how you run DSH.
 
 ### A. DSH Desktop
