@@ -3,6 +3,20 @@
 All notable changes to this project are documented in this file. Versions
 follow [Semantic Versioning](https://semver.org/).
 
+## [0.17.3] — 2026-12-01
+
+### Changed
+
+- `dsh-plugin` is now an npm keyword, so catalogues and search surfaces that
+  discover packages by keyword can find this one.
+
+### Docs
+
+- The Install section in both READMEs opens with the one-line command
+  `dsh plugin add dsh-whale-link`.
+- Added `media/icon-180.png`, a 180×180 PNG storefront icon for plugin
+  catalogues that require a raster image instead of the SVG.
+
 ## [0.17.2] — 2026-11-25
 
 ### Fixed
