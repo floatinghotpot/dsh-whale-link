@@ -3,6 +3,16 @@
 All notable changes to this project are documented in this file. Versions
 follow [Semantic Versioning](https://semver.org/).
 
+## [0.17.4] — 2026-12-01
+
+### Changed
+
+- The session-auth token carrier now uses DSH's own `ctx.webServer.getOrigin()`
+  as the `authenticatedUrl` base, instead of a hand-built loopback URL; the
+  plugin no longer carries an IPv4 literal for the token-only step.
+- The LAN-direct failure log no longer repeats the gateway's default host/port
+  fallbacks (`config.host`/`config.port` are already normalized by `loadConfig`).
+
 ## [0.17.3] — 2026-12-01
 
 ### Changed
