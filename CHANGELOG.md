@@ -3,6 +3,14 @@
 All notable changes to this project are documented in this file. Versions
 follow [Semantic Versioning](https://semver.org/).
 
+## [0.17.5] — 2026-12-12
+
+### Changed
+
+- Bump `rdsh-gateway` to 0.18.3, which maps Hub-delivered model `input`
+  modalities into the DSH provider config (`model.input`). This enables image
+  input for the managed `rdsh-llm-router` models once the gateway restarts.
+
 ## [0.17.4] — 2026-12-01
 
 ### Changed

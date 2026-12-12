@@ -1,6 +1,6 @@
 {
   "name": "dsh-whale-link",
-  "version": "0.17.4",
+  "version": "0.17.5",
   "description": "WhaleLink remote access for DSH — reach your agent from any browser or the WhaleLink app, no public IP, end-to-end encrypted.",
   "license": "MIT",
   "author": "Liming Xie",
@@ -49,7 +49,7 @@
     "dsh": ">=0.2.2-rc.2"
   },
   "dependencies": {
-    "rdsh-gateway": "0.18.1"
+    "rdsh-gateway": "0.18.3"
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "4.0.5",
