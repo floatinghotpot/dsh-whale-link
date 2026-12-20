@@ -1,11 +1,10 @@
 /**
- * 回归护栏：`cordis.patch.yml` 必须始终把目录选择器钉成 browse。
+ * 回归护栏：`cordis.patch.yml` 必须让 DSH 的自适应目录选择器解析为 browse。
  *
  * 事实依据：远端浏览器够不到宿主 OS 对话框，所以插件存在的意义就要求
- * `@deepseek-ai/dsh-host-directory-picker-auto` 不被允许解析成 native。
- *
- * 断言是「结构性」的（按缩进切出顶层 patch 条目），不是子串匹配 —— 但刻意
- * 不引入 YAML 依赖：这个文件是我们自己发布的、结构固定的小文件。
+ * `@deepseek-ai/dsh-host-directory-picker-auto` 解析成 `browse`。DSH 0.3+
+ * 由 auto 同时拥有后端与浏览器 surface；旧 pin（禁用 auto 行并插入具体行）
+ * 会让三个 directory-flow slot 全空，入口被隐藏。
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -13,6 +12,9 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const PATCH_PATH = fileURLToPath(new URL("../cordis.patch.yml", import.meta.url));
+
+/** 保留的非回环 authority：只用来让 DSH 的 host 事实解析为 browse。 */
+const SENTINEL = "dsh-whale-link.invalid";
 
 /** 去掉注释与空行后的有效行。 */
 function meaningfulLines(): string[] {
@@ -40,32 +42,37 @@ test("cordis.patch.yml：仍挂载本插件（server 行 = client 半的发现�
   );
 });
 
-test("cordis.patch.yml：禁用 boot 期自适应选择器行", () => {
-  const entries = topLevelEntries();
-  const disable = entries.filter((e) => e.includes("id: directory-picker") && e.includes("disabled: true"));
-  assert.equal(disable.length, 1, "必须恰好有一条 `- id: directory-picker` + `disabled: true`");
-  // 该条目不得带 insert/其它字段（保持最小语义）
-  assert.ok(!disable[0]!.includes("insert:"), "禁用条目不应包含 insert");
+test("cordis.patch.yml：不得保留旧目录选择器 pin（新版会隐藏入口）", () => {
+  const text = meaningfulLines().join("\n");
+  assert.ok(!text.includes("directory-picker"), "不得禁用/插入 directory-picker 行");
 });
 
-test("cordis.patch.yml：插入 browse 后端与浏览器半，且 name 精确匹配", () => {
+test("cordis.patch.yml：给 connection 追加保留的非回环 trusted host", () => {
   const entries = topLevelEntries();
-  const pin = entries.find((e) => e.includes("id: directory-picker-browse"));
-  assert.ok(pin !== undefined, "缺少 directory-picker-browse 插入行");
-  assert.ok(pin!.includes("insert:"), "browse 行必须是 insert 条目");
-  assert.ok(
-    pin!.includes("name: '@deepseek-ai/dsh-host-directory-picker-browse'"),
-    "后端包名必须精确为 @deepseek-ai/dsh-host-directory-picker-browse",
+  const connection = entries.filter((e) => /^-\s*id:\s*connection$/m.test(e));
+  assert.equal(connection.length, 1, "必须恰好有一条 `- id: connection` patch 条目");
+  assert.match(connection[0]!, /^  config:\n/m, "connection patch 必须通过 config 字段合并配置");
+
+  const trustedHosts = connection[0]!
+    .split("\n")
+    .find((line) => line.trimStart().startsWith("trustedHosts:"));
+  assert.ok(trustedHosts !== undefined, "connection patch 必须设置 trustedHosts");
+  assert.match(trustedHosts, /^    trustedHosts:/, "trustedHosts 必须位于 connection 的 config 下");
+  assert.match(trustedHosts, /trustedHosts:\s*!!js\s+"/, "trustedHosts 必须是启动期求值的 !!js 表达式");
+  assert.match(
+    trustedHosts,
+    /ctx\.webStartup\.trustedHosts\.concat\(\[/,
+    "必须保留调用方传入的 --trusted-host 列表，再追加 sentinel",
   );
   assert.ok(
-    pin!.includes("id: ui-directory-picker-browse") &&
-      pin!.includes("name: '@deepseek-ai/dsh-client-ui-directory-picker-browse'"),
-    "必须同时插入浏览器半 @deepseek-ai/dsh-client-ui-directory-picker-browse",
+    trustedHosts.includes(`'${SENTINEL}'`),
+    `必须追加保留 authority ${SENTINEL}`,
   );
-  assert.ok(!pin!.includes("directory-picker-native"), "不得插入 native 面（远端浏览器够不到）");
+  assert.match(SENTINEL, /\.invalid$/u, "sentinel 必须是永不解析的保留域名");
+  assert.ok(!/^(localhost|127\.|\[::1\])/u.test(SENTINEL), "sentinel 必须是非回环 authority");
 });
 
-test("cordis.patch.yml：不得重复插入同一个 id（重复会让 dsh 启动失败）", () => {
+test("cordis.patch.yml：loader 条目 id 不重复", () => {
   const ids = meaningfulLines()
     .filter((line) => /^\s*-?\s*id:\s*\S+/.test(line))
     .map((line) => line.replace(/^.*id:\s*/, "").trim());
@@ -74,5 +81,7 @@ test("cordis.patch.yml：不得重复插入同一个 id（重复会让 dsh 启�
     assert.ok(!seen.has(id), `重复的 loader 条目 id：${id}（会导致 duplicate loader entry id）`);
     seen.add(id);
   }
-  assert.ok(ids.includes("directory-picker-browse") && ids.includes("ui-directory-picker-browse"));
+  assert.ok(ids.includes("dsh-whale-link"), "必须保留本插件 loader 行");
+  assert.ok(ids.includes("connection"), "必须包含 connection patch");
+  assert.ok(!ids.some((id) => id.startsWith("directory-picker")), "不得出现目录选择器 pin 行");
 });

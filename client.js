@@ -103,8 +103,8 @@ window.__ModuleLoader__.load({
       pickerLabel: "目录选择",
       pickerOkText: "浏览器内（browse）",
       pickerBadText: "宿主原生对话框（native）——远端浏览器无法操作",
-      pickerAlertTitle: "安装后，请重启 DSH",
-      pickerAlertBody: "刚安装或升级插件时，DSH 已经挂上的目录选择器无法被热替换。请完全退出 DSH 再重新打开；重启后远端就能用浏览器内选目录。",
+      pickerAlertTitle: "目录选择器仍为原生对话框：检查 connection 配置",
+      pickerAlertBody: "远端浏览器无法操作宿主的原生目录对话框。请检查 profile 或 --patch overlay 是否覆盖了 connection 配置、丢掉了 dsh-whale-link.invalid 这个 trusted host；若 DSH 提示需要重启，再完全退出并重新打开。",
       pickerUnknownText: "未知",
     };
 
@@ -193,8 +193,8 @@ window.__ModuleLoader__.load({
       pickerLabel: "Directory picker",
       pickerOkText: "In-app browser (browse)",
       pickerBadText: "Host OS dialog (native) — unusable from a remote browser",
-      pickerAlertTitle: "After installing, restart DSH",
-      pickerAlertBody: "A picker mounted at boot cannot be replaced by a live patch, so the plugin takes effect on the next start. Quit DSH completely and reopen it; after that, remote sessions can browse directories again.",
+      pickerAlertTitle: "Directory picker is still the OS dialog: check the connection config",
+      pickerAlertBody: "A remote browser cannot operate the host's OS directory dialog. Check that a profile or --patch overlay did not replace the connection config and drop the dsh-whale-link.invalid trusted host; if DSH reports that a restart is required, quit and reopen it.",
       pickerUnknownText: "Unknown",
     };
 
@@ -803,7 +803,7 @@ window.__ModuleLoader__.load({
             ),
           );
 
-      // 只读诊断：目录选择器形态（插件把它钉成 browse；不是 browse 就要能看见）
+      // 只读诊断：目录选择器形态（插件让 DSH 的自适应选择器解析为 browse；不是 browse 就要能看见）
       const pickerText =
         pickerKind === undefined
           ? t("pickerUnknownText")

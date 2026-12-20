@@ -5,7 +5,7 @@ Thanks for taking the time to contribute.
 ## Before you start
 
 - **Bugs and feature requests**: open an issue. Say which hub you used (the hosted WhaleLink service, or a self-hosted [remote-dsh](https://github.com/floatinghotpot/remote-dsh) hub) and which DSH build, because this plugin only works against a hub.
-- **Never install this package next to `dsh-web-remote` in the same profile.** Both patches pin the directory picker, and the loader rejects the duplicate row — DSH will not boot. `dsh-web-remote` is this plugin's previous package name, so when you switch, remove the old package first and install the new one:
+- **Never install this package next to `dsh-web-remote` in the same profile.** The old package still carries the retired directory-picker rows, so the two cannot share a profile. `dsh-web-remote` is this plugin's previous package name, so when you switch, remove the old package first and install the new one:
 
   ```bash
   dsh plugin --profile <name> remove dsh-web-remote
@@ -22,6 +22,9 @@ Requires Node.js ≥ 24.9 — the floor of the oldest DSH this plugin supports (
 pnpm install
 pnpm build     # tsc, strict
 pnpm test      # node --test
+
+# Real-boot DSH smoke (DSH 0.2.3-alpha.3+); skipped unless the env var is set:
+DSH_SMOKE_BIN=/path/to/@deepseek-ai/dsh/lib/bin.js pnpm test:dsh-smoke
 ```
 
 The browser half (`client.js`) is a hand-written `window.__ModuleLoader__` module — there is no bundler, so edit it directly and keep it valid as-is.

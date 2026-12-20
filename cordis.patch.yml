@@ -6,31 +6,33 @@
     - id: dsh-whale-link
       name: 'dsh-whale-link'
 
-# ── Pin the workspace directory picker to the in-app browser (browse) ────────
-# This plugin exists for remote access: a remote browser can never reach the
-# host's OS dialog, so DSH's boot-time adaptive chooser
-# (@deepseek-ai/dsh-host-directory-picker-auto) must not be allowed to resolve
-# `native` here. Disable that row and compose the browse pair directly — the
-# documented pin (see the auto package README, "Pinning is not a config field
-# here: compose the -native or -browse row directly").
+# ── Make DSH's adaptive directory picker resolve to the in-app browser ──────
+# A remote browser can never reach an OS dialog on the host's display, so this
+# plugin needs DSH's boot-time adaptive chooser
+# (@deepseek-ai/dsh-host-directory-picker-auto) to resolve `browse`.
 #
-# ⚠ Sole declarative inserter: a second pin channel (a hand-written layer in the
-#   profile's cordis.patch.yml, or a `--patch` overlay) inserting these rows
-#   makes dsh fail to boot with `duplicate loader entry id` / a duplicate
-#   `directoryPicker` service. Never add one.
+# DSH chooses between `native` and `browse` from host facts sampled once at
+# boot. Trusting a non-loopback authority is the documented supported way to
+# make that fact resolve to `browse`; since DSH 0.2.3-alpha.3 the adaptive row
+# owns both the backend and the browser surface, so the old pin (disable that
+# row and insert concrete backend/surface rows) leaves the directory-flow holes
+# empty and hides every "Add workspace" entry.
 #
-# ⚠ Ordering: this layer must be composed AFTER the shipped `dsh-web-app` bundle,
-#   otherwise that bundle's own patch re-inserts the chooser row and the disable
-#   is lost (`insert` appends and cannot replace a row; a patch entry's `name`
-#   is ignored, only `config`/`disabled` merge). The profile's bundle list puts
-#   third-party bundles last, so a fresh boot is correct; applying this patch to
-#   a RUNNING dsh (plugin install) can still race the chooser's already-mounted
-#   backend. Restart dsh after installing or upgrading.
-- id: directory-picker
-  disabled: true
-
-- insert:
-    - id: directory-picker-browse
-      name: '@deepseek-ai/dsh-host-directory-picker-browse'
-    - id: ui-directory-picker-browse
-      name: '@deepseek-ai/dsh-client-ui-directory-picker-browse'
+# The appended authority is reserved (`.invalid` never resolves), is not a real
+# browser origin, and `concat` preserves every invocation `--trusted-host`.
+# This same host fact is honored by DSH 0.2.2-rc.2 through 0.3.x.
+#
+# ⚠ If a profile layer overrides the `connection` row's whole config after this
+#   bundle patch, it must retain this trusted host (or an equivalent
+#   non-loopback authority); otherwise the picker resolves `native` again.
+#
+# ⚠ Ordering: this layer must be composed AFTER the shipped `dsh-web-app`
+#   bundle, which defines the `connection` row this patch targets. Profile
+#   bundle lists place third-party bundles last, so a normal install satisfies it.
+#
+# ⚠ Restart DSH after installing or upgrading: the adaptive row samples host
+#   facts once at boot and a live apply cannot replace an already-mounted
+#   native backend.
+- id: connection
+  config:
+    trustedHosts: !!js "ctx.webStartup.trustedHosts.concat(['dsh-whale-link.invalid'])"
