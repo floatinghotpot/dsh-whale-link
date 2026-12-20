@@ -32,7 +32,7 @@ WhaleLink (鲸语通) is a **voice assistant**: talk to your agents instead of t
 - **Pause without losing the binding.** *Disconnect* stops the tunnel and keeps the token; *Revoke* clears the local binding and asks WhaleLink to revoke the host.
 - **Optional access code.** A lock that belongs to you alone: anyone reaching this host — including the service operator — must enter it. On/off at any time.
 - **Diagnostics & repair.** See which process holds the tunnel, which other copies of the plugin are installed on this machine, and clear a stale lock.
-- **Directory picking works remotely.** The plugin pins DSH's directory picker to the **in-app browser**, because a remote browser can never reach a native OS dialog on the host's screen.
+- **Directory picking works remotely.** The plugin makes DSH's adaptive directory picker resolve to the **in-app browser**, because a remote browser can never reach a native OS dialog on the host's screen.
 
 ## Requirements
 
@@ -47,7 +47,7 @@ WhaleLink (鲸语通) is a **voice assistant**: talk to your agents instead of t
 ## Install
 
 ```bash
-dsh plugin add dsh-whale-link   # then restart DSH
+dsh plugin add dsh-whale-link   # usually applies live; restart only if DSH reports it is required
 ```
 
 Two ways; pick the one that matches how you run DSH.
@@ -56,13 +56,13 @@ Two ways; pick the one that matches how you run DSH.
 
 In **DSH Desktop**: **Plugins** → **Add plugin** → enter `dsh-whale-link`.
 
-**⚠️ After installing, restart DSH.** Installing or upgrading can make the plugin page report an error such as "directory picker is already registered". Why:
+**After installing or upgrading.** DSH Desktop's profile enables HMR by default, so installing, updating, enabling/disabling or removing this plugin normally takes effect live; restart DSH only if it reports that a restart is required.
 
-1. DSH's directory picker is a single service (`directoryPicker`) with exactly two implementations: `native` (an OS dialog on the host) and `browse` (browsing inside the page).
-2. The `native` dialog is drawn on the host's screen — a remote user on a phone or in a browser can neither see nor click it, so directory picking does not exist for remote sessions.
-3. The `auto` chooser resolves to `native` on a desktop build (display present, loopback bind, not SSH), so the plugin must replace it with `browse` at boot — and that replacement can only come from a patch layer, not from a live apply.
+DSH's directory picker chooses between two implementations: `native` (an OS dialog on the host) and `browse` (browsing inside the page). The `native` dialog is drawn on the host's screen — a remote user on a phone or in a browser can neither see nor click it. On a desktop build DSH's adaptive chooser resolves to `native` (display present, loopback bind, not SSH), so this plugin's bundle patch makes the connection trust a reserved non-loopback authority, which makes the adaptive chooser resolve to `browse`.
 
-**Quit and reopen DSH**: the plugin pins the picker back to `browse`, the error disappears, and remote sessions can pick directories again.
+The picker is sampled when its Host face activates, and the choice is advertised to each rendered page. With HMR the profile patch re-activates that Host face: newly loaded pages pick `browse`, while a page that was already open keeps the picker it booted with — refresh that page if it still shows `native`.
+
+If the panel still reports `native` after refreshing the page (or after a restart), check that your profile's own `cordis.patch.yml` (or a later `--patch` overlay / bundle patch) does not replace the `connection` row's config without keeping `ctx.webStartup.trustedHosts.concat(['dsh-whale-link.invalid'])` (or another non-loopback authority).
 
 ### B. Command line / cloud server / embedded Linux (prefer launching DSH with remote-dsh)
 
@@ -86,6 +86,28 @@ dsh --profile <name>            # same as: dsh <name>
 ```
 
 > One tunnel, one owner: while `rdsh` runs, the plugin panel shows "Managed by another instance on this machine" and stays read-only. Pick one; do not run both.
+
+### Updating or uninstalling (DSH Desktop)
+
+**Updating.** If `dsh-whale-link` was installed from npm, the Plugins page can replace it in place when a newer version is published: open its plugin page and use the update action (use **Refresh** on the Plugins page to check versions first). With HMR the new version is applied live; if DSH reports that a restart is required, quit and reopen it. No uninstall is needed.
+
+Installing an already-installed package again through **Add plugin** is refused (the package name is already present in the profile): use the update action, not Add plugin, for an installed package. For a local `.tgz`/directory replacement, use the Desktop CLI command below.
+
+If it was installed from a local `.tgz` or directory, DSH does not offer that update action (it updates only packages installed from a registry or a pinned Git commit). Quit DSH completely, replace the package with DSH Desktop's own command, and reopen:
+
+```bash
+dsh plugin --profile desktop add /path/to/dsh-whale-link-0.17.6.tgz
+```
+
+**Uninstalling.** In a profile with HMR enabled (the default), the Plugins page's **Uninstall** action removes the plugin live; if DSH reports that a restart is required, quit and reopen it. A profile with HMR disabled applies plugin changes only at startup and asks for that restart. You can also quit DSH completely and run:
+
+```bash
+dsh plugin --profile desktop remove dsh-whale-link
+```
+
+Use DSH Desktop's own `dsh` command (installable from the Desktop app menu, or the bundled `resources/runtime/cli/bin/dsh` entry). An npm-installed `dsh` cannot modify DSH Desktop's `desktop` profile.
+
+If you are on DSH 0.3.x and the installed version is **older than 0.17.6**, the Plugins page's **Uninstall** can keep failing with *"Other configuration still uses this bundle's components"* even after a restart: the old bundle patch still declares a `ui-directory-picker-browse` row that DSH 0.3's web-app also defines. In that case, do not uninstall first — quit DSH and either use the npm update action (when available), or replace/remove the package with the Desktop CLI: `dsh plugin --profile desktop add /path/to/dsh-whale-link-0.17.6.tgz` (or `remove dsh-whale-link`).
 
 ## Usage
 
@@ -191,7 +213,7 @@ pnpm test      # node --test
 | `src/rpc-route.ts` | The `/remote-access` prefix route and its envelope |
 | `src/lock-diagnostics.ts` | Lock-holder classification and install scanning |
 | `client.js` | Browser half: the Settings section |
-| `cordis.patch.yml` | Bundle patch: mounts the plugin row and pins the directory picker |
+| `cordis.patch.yml` | Bundle patch: mounts the plugin row and resolves DSH's directory picker to the in-app browser |
 | `locale/` | `meta.title` / `meta.description` / `meta.detail` for the DSH plugin pages |
 | `docs/` | Plugin detail page body (English `DETAIL.md` / Chinese `DETAIL.zh.md`) |
 | `icon.svg` | Plugin icon |
