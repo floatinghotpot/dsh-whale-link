@@ -3,6 +3,28 @@
 All notable changes to this project are documented in this file. Versions
 follow [Semantic Versioning](https://semver.org/).
 
+## [0.17.6] — 2026-12-20
+
+### Fixed
+
+- On DSH `0.2.3-alpha.3` and newer (confirmed on `0.3.0-rc.2` and
+  `0.3.0-rc.4`), the old directory-picker pin hid every "Add workspace" entry: it disabled the
+  adaptive chooser and inserted client surface rows that no longer occupy the
+  workspace directory-flow slots. The bundle patch now makes
+  `connection.trustedHosts` admit a reserved non-loopback authority so DSH's
+  adaptive chooser resolves to the in-app browser, while preserving the
+  invocation's own trusted hosts. With DSH's default profile HMR the change
+  applies live; restart DSH only if it reports that a restart is required.
+
+### Docs
+
+- Added update/uninstall steps for DSH Desktop to both READMEs and the in-plugin
+  detail page, including in-place npm updates, local-tarball replacement, and
+  the uninstall blocker for pre-0.17.6 bundles on DSH 0.3.x.
+- Corrected the restart guidance for DSH's default profile HMR: plugin
+  install/update/uninstall applies live, and an already-open page may only need
+  a refresh to pick up the directory-picker choice.
+
 ## [0.17.5] — 2026-12-12
 
 ### Changed

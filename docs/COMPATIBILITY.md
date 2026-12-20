@@ -4,13 +4,13 @@ Which DSH release each `dsh-whale-link` release needs, and which releases it act
 
 | Plugin | DSH requirement | Tested with DSH | Notes |
 |---|---|---|---|
-| `0.17.x` | `>=0.2.2-rc.2` (`engines.dsh`) | `0.2.2-rc.5`, `0.2.3-alpha.2` | Two authentication generations: `0.2.2-rc.x` exchanges the launch token for a session cookie and guards the route itself; `0.2.3+` registers a `connection.authentication` provider and lets WebServer enforce `auth: 'required'`. `0.17.2` fixes revoke reliability; the authentication path is unchanged. |
+| `0.17.x` | `>=0.2.2-rc.2` (`engines.dsh`) | `0.2.2-rc.5`, `0.2.3-alpha.2`, `0.3.0-rc.2`, `0.3.0-rc.4` | Two authentication generations: `0.2.2-rc.x` exchanges the launch token for a session cookie and guards the route itself; `0.2.3+` registers a `connection.authentication` provider and lets WebServer enforce `auth: 'required'`. `0.17.2` fixes revoke reliability; the authentication path is unchanged. From `0.17.6`, the bundle patch makes DSH's adaptive directory picker resolve to `browse` through `connection.trustedHosts`. |
 | `0.17.0` | `>=0.2.2-rc.2` (`engines.dsh`) | — (inactive on the release line) | Provider API only. On `0.2.2-rc.2`..`rc.5` the plugin stays `pending`; upgrade to `0.17.1`. |
 | `0.16.x` | none declared | `0.1.2-rc.1`, `0.1.5-rc.2`, `0.1.7-rc.1`, `0.2.2-rc.1` | No `engines.dsh`, so nothing refuses it. It exits DSH at startup on `0.2.2-rc.2` and later; use `0.17.x` there. |
 
 A build that exposes `connection.authentication` but still ignores route `auth` (a hypothetical transition mix) is outside the promise: the provider generation assumes WebServer enforces `auth: 'required'`. No such build has been observed.
 
-`0.2.2-rc.5` was checked both as a CLI temporary profile and as the installed Desktop app: the plugin activated, `/remote-access` answered, and the LAN-direct listener came up.
+`0.2.2-rc.5` was checked both as a CLI temporary profile and as the installed Desktop app: the plugin activated, `/remote-access` answered, and the LAN-direct listener came up. `0.3.0-rc.2` and `0.3.0-rc.4` were checked from CLI temporary profiles built from the packaged runtime: the plugin activated, `/remote-access` answered with `pickerKind=browse` / `pickerOk=true`, and the boot graph advertised `browse`.
 
 ## How the requirement is enforced
 
@@ -37,4 +37,4 @@ In **Plugins**, pick the same version from the version list instead. Restart DSH
 
 ## The previous package
 
-`dsh-web-remote` (this plugin's earlier package name, up to `0.15.0`) is no longer maintained; its compatibility history is not carried here. Remove it before installing `dsh-whale-link` in the same profile — both pin DSH's directory picker, and the duplicate row stops DSH from booting.
+`dsh-web-remote` (this plugin's earlier package name, up to `0.15.0`) is no longer maintained; its compatibility history is not carried here. Remove it before installing `dsh-whale-link` in the same profile — it still carries the retired directory-picker rows, so the two cannot share a profile.

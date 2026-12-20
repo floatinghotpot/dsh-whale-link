@@ -4,13 +4,13 @@
 
 | 插件 | DSH 要求 | 实测通过 | 说明 |
 |---|---|---|---|
-| `0.17.x` | `>=0.2.2-rc.2`（`engines.dsh`） | `0.2.2-rc.5`、`0.2.3-alpha.2` | 双代认证：`0.2.2-rc.x` 用启动令牌换发会话 cookie 并自行准入路由；`0.2.3+` 注册 `connection.authentication` provider，路由准入交给 WebServer 的 `auth: 'required'`。`0.17.2` 修复注销可靠性；认证路径未变。 |
+| `0.17.x` | `>=0.2.2-rc.2`（`engines.dsh`） | `0.2.2-rc.5`、`0.2.3-alpha.2`、`0.3.0-rc.2`、`0.3.0-rc.4` | 双代认证：`0.2.2-rc.x` 用启动令牌换发会话 cookie 并自行准入路由；`0.2.3+` 注册 `connection.authentication` provider，路由准入交给 WebServer 的 `auth: 'required'`。`0.17.2` 修复注销可靠性；认证路径未变。从 `0.17.6` 起，bundle patch 通过 `connection.trustedHosts` 让 DSH 的自适应目录选择器解析为 `browse`。 |
 | `0.17.0` | `>=0.2.2-rc.2`（`engines.dsh`） | —（发布线上不激活） | 只用 provider API。在 `0.2.2-rc.2`～`rc.5` 上插件停在 `pending`；请升级到 `0.17.1`。 |
 | `0.16.x` | 未声明 | `0.1.2-rc.1`、`0.1.5-rc.2`、`0.1.7-rc.1`、`0.2.2-rc.1` | 没有 `engines.dsh`，没有任何环节会拦住它；在 `0.2.2-rc.2` 及以后启动即让 DSH 退出。这些版本请用 `0.17.x`。 |
 
 暴露 `connection.authentication`、但 WebServer 仍不处理路由 `auth` 的「过渡混合」构建不在承诺范围内（provider 代假设 WebServer 会执行 `auth: 'required'`）；目前未观测到这种构建。
 
-`0.2.2-rc.5` 同时用 CLI 临时 profile 与已安装的桌面版验证：插件激活、`/remote-access` 有应答、内网直连口正常监听。
+`0.2.2-rc.5` 同时用 CLI 临时 profile 与已安装的桌面版验证：插件激活、`/remote-access` 有应答、内网直连口正常监听。`0.3.0-rc.2` 和 `0.3.0-rc.4` 用打包运行时的 CLI 临时 profile 验证：插件激活、`/remote-access` 返回 `pickerKind=browse` / `pickerOk=true`、boot graph 发布 `browse`。
 
 ## 要求在哪里执行
 
@@ -37,4 +37,4 @@ dsh plugin --profile <name> add dsh-whale-link@0.16.0
 
 ## 旧包名
 
-`dsh-web-remote`（本插件此前的包名，最后版本 `0.15.0`）已停止维护，其兼容历史不在本文件里。装 `dsh-whale-link` 前必须把它从同一 profile 卸载——两者都会固定 DSH 的目录选择器，重复的行会让 DSH 无法启动。
+`dsh-web-remote`（本插件此前的包名，最后版本 `0.15.0`）已停止维护，其兼容历史不在本文件里。装 `dsh-whale-link` 前必须把它从同一 profile 卸载——旧包仍带有已退役的目录选择器行，不能与新版共存。
