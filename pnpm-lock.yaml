@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       rdsh-gateway:
-        specifier: 0.18.3
-        version: 0.18.3
+        specifier: 0.19.0
+        version: 0.19.0
     devDependencies:
       '@deepseek-ai/cordis':
         specifier: 4.0.5
@@ -45,8 +45,8 @@ packages:
   '@types/node@24.19.4':
     resolution: {integrity: sha512-s04odlR3ksJrLu7QLi+pddkWLD0RmSbcP9KuWn2/ozQKAp/YgwBC/6x9kJj8yAzZnGPfxePm7zm7nysVPCRagw==}
 
-  rdsh-gateway@0.18.3:
-    resolution: {integrity: sha512-5ZfipQMt4w41mBhrdCk4azos5yz3rgOLs0J4fjsRydU5qhpYgL0QIVBj7h5ocDhqTONBtJNNFlBWmh4BGtmXKA==}
+  rdsh-gateway@0.19.0:
+    resolution: {integrity: sha512-DefStGNrUIzkf2xQhqp5gwT/HR5QkpL5RMD/FFtiNhDL40POEG+wtPJqN9F0zQ/cOIO+Ls8BsZAYiLg2ze5LFA==}
     engines: {node: '>=22'}
 
   rdsh-tunnel@0.3.0:
@@ -88,7 +88,7 @@ snapshots:
     dependencies:
       undici-types: 7.24.6
 
-  rdsh-gateway@0.18.3:
+  rdsh-gateway@0.19.0:
     dependencies:
       rdsh-tunnel: 0.3.0
       ws: 8.22.2

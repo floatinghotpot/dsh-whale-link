@@ -3,6 +3,17 @@
 All notable changes to this project are documented in this file. Versions
 follow [Semantic Versioning](https://semver.org/).
 
+## [0.18.0] — 2026-12-23
+
+### Changed
+
+- `startTunnel` now requires a host id and all join paths pass it (token
+  connect, QR scan, auto-connect). QR bind persists join metadata so later
+  starts and the gateway's direct-candidates path retain the host id; legacy
+  metadata without the host-cookie key remains readable.
+- Bump `rdsh-gateway` to 0.19.0, which adds the sealed direct-candidates
+  endpoint used by the App's early direct path.
+
 ## [0.17.6] — 2026-12-20
 
 ### Fixed
