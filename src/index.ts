@@ -39,6 +39,7 @@ import {
   hubRequest,
   selfRevoke,
   persistToken,
+  persistJoinMeta,
   clearPersistedToken,
   readPersistedToken,
   readJoinLock,
@@ -414,7 +415,7 @@ export function apply(ctx: Ctx): void {
         }
 
         // 注册（join token → host token）或复用持久化 host token；留空 = 复用
-        const { token: hostToken, insecure, name: joinedName } = await registerJoin({ hubUrl: hub, token, name });
+        const { token: hostToken, insecure, name: joinedName, hostId } = await registerJoin({ hubUrl: hub, token, name });
 
         // 写 host.json（mode join）
         const config = await loadConfig(DEFAULT_HOST_CONFIG_PATH);
@@ -425,7 +426,7 @@ export function apply(ctx: Ctx): void {
         await saveConfig(DEFAULT_HOST_CONFIG_PATH, config);
 
         // 起隧道：转发到本进程 dsh
-        startTunnel(config, hub, hostToken, joinedName, insecure);
+        startTunnel(config, hub, hostToken, joinedName, insecure, hostId);
         return ok({ status: "connecting", hub, name });
       } finally {
         starting = false;
@@ -495,9 +496,21 @@ export function apply(ctx: Ctx): void {
             bindSession = null;
             return ok({ status: "expired" });
           }
-          const cj = consumeRes.body as { hostId: string; hostToken: string };
+          const cj = consumeRes.body as {
+            hostId: string;
+            hostToken: string;
+            hostCookiePubKey?: string;
+          };
           // 持久化 host token（与 registerJoin 一致）→ 断开后「接入」才能复用已存令牌
           persistToken(hub, cj.hostToken);
+          // QR binding does not go through registerJoin, so persist join meta
+          // here: (1) autoConnect can recover hostId after a restart when it
+          // reuses the host token; (2) feature 75's App fast path needs hostId
+          // in startJoin.
+          persistJoinMeta(hub, {
+            hostId: cj.hostId,
+            hostCookiePubKey: cj.hostCookiePubKey ?? "",
+          });
           const config = await loadConfig(DEFAULT_HOST_CONFIG_PATH);
           config.mode = "join";
           config.hub = hub;
@@ -508,7 +521,7 @@ export function apply(ctx: Ctx): void {
           if ((await ensureAuthCookie()) === null) {
             return err("dsh-auth", "DSH session credential unavailable");
           }
-          startTunnel(config, hub, cj.hostToken, name, insecure);
+          startTunnel(config, hub, cj.hostToken, name, insecure, cj.hostId);
           return ok({ status: "connecting", hub, name });
         } finally {
           starting = false;
@@ -542,7 +555,14 @@ export function apply(ctx: Ctx): void {
   }
 
   /** 起隧道并同步面板状态（connect / autoConnect 共用；转发到本进程 dsh）。 */
-  function startTunnel(config: RdshConfig, hub: string, token: string, name: string, insecure: boolean): void {
+  function startTunnel(
+    config: RdshConfig,
+    hub: string,
+    token: string,
+    name: string,
+    insecure: boolean,
+    hostId: string,
+  ): void {
     // 只判 disposed：三个调用方（connect/scanState/autoConnect）都在置 `starting` 前查过 revoking，
     // 故 revoking=true 时不会再有「新」调用；在途调用必须被允许完成，否则 connect 会返回 connecting
     // 却无隧道（revoke 等待的就是这些在途调用，随后会立即拆掉）。
@@ -567,6 +587,7 @@ export function apply(ctx: Ctx): void {
       hubUrl: hub,
       token,
       insecure,
+      hostId,
       // 转发目标是 DSH 自己的 web server：必须用 IPv4 回环而非 localhost，
       // localhost 可能先解析到 ::1，DSH 只监听 IPv4 回环时就连不上。
       target: { host: "127.0.0.1", port: ctx.webServer.port },
@@ -670,11 +691,11 @@ export function apply(ctx: Ctx): void {
       try {
         // 凭据拿不到就不建隧道（session 代换发失败 / 未识别的代际）；lastMessage 已由对应路径写好。
         if ((await ensureAuthCookie()) === null) return;
-        const { token: hostToken, insecure, name: joinedName } = await registerJoin({
+        const { token: hostToken, insecure, name: joinedName, hostId } = await registerJoin({
           hubUrl: config.hub,
           name: config.name,
         });
-        startTunnel(config, config.hub, hostToken, joinedName, insecure);
+        startTunnel(config, config.hub, hostToken, joinedName, insecure, hostId);
       } finally {
         starting = false;
       }
